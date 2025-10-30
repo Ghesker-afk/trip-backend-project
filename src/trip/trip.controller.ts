@@ -1,21 +1,51 @@
-import { Body, Controller, Get, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseIntPipe,
+  Post,
+  Put,
+} from '@nestjs/common';
 import { TripService } from './trip.service';
 import { Trip } from './entities/trip.entity';
 import { CreateTripDto } from './dto/create-trip.dto';
+import { UpdateTripDto } from './dto/update-trip.dto';
 
 @Controller('trip')
 export class TripController {
-  constructor(private tripsService: TripService) {}
+  constructor(private readonly tripsService: TripService) {}
 
   @Get()
   async findAll(): Promise<Trip[]> {
     return await this.tripsService.findAll();
   }
 
-  @Post()
-  async create(@Body() createTripDto: CreateTripDto): Promise<Trip> {
-    return await this.tripsService.create(createTripDto);
+  @Get(':id')
+  async findOne(@Param('id', ParseIntPipe) id: number): Promise<Trip> {
+    return await this.tripsService.findOne(id);
   }
 
-    
+  @Post('')
+  @HttpCode(HttpStatus.CREATED)
+  async create(@Body() createTripData: CreateTripDto): Promise<Trip> {
+    return await this.tripsService.create(createTripData);
+  }
+
+  @Put(':id')
+  async update(
+    @Param('id', ParseIntPipe) id: number,
+    updateTripData: UpdateTripDto,
+  ): Promise<Trip> {
+    return await this.tripsService.update(id, updateTripData);
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async remove(@Param('id', ParseIntPipe) id: number): Promise<void> {
+    await this.tripsService.remove(id);
+  }
 }

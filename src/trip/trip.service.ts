@@ -7,8 +7,12 @@ import { UpdateTripDto } from './dto/update-trip.dto';
 
 // a principal ideia de providers é que eles podem ser injetados como uma dependência.
 
+// precisamos usar o repositório nesse serviço para que consigamos interagir com o banco de dados (parecido com os métodos que são disponibilizados a partir dos models no MongoDB/Mongoose)
+
 @Injectable()
 export class TripService {
+  // como nós queremos trabalhar com a entidade Trip, precisamos ter acesso ao repositório dessa entidade para que possamos usar todos os métodos disponíveis para interagir com o db
+
   constructor(
     @InjectRepository(Trip)
     private tripsRepository: Repository<Trip>,
@@ -20,42 +24,32 @@ export class TripService {
   }
 
   async findOne(id: number): Promise<Trip> {
-    const trip = await this.tripsRepository.findOne({
-      where: { id: id },
-    });
+    const singleTrip = await this.tripsRepository.findOneBy({ id });
 
     // verificar se a viagem com o id especificado existe
-    if (!trip) {
-      throw new NotFoundException('The trip with the passed id was not found.');
+    if (!singleTrip) {
+      throw new NotFoundException(`Trip with ID ${id} is not found`);
     }
 
-    return trip;
+    return singleTrip;
   }
 
-  async create(createTripDto: CreateTripDto) {
-    const trip = this.tripsRepository.create({
-      title: createTripDto.title,
-      description: createTripDto.description,
-      price: createTripDto.price,
-      startDate: createTripDto.startDate,
-      endDate: createTripDto.endDate,
+  async create(createTripData: CreateTripDto): Promise<Trip> {
+    const newlyCreatedTrip = this.tripsRepository.create({
+      title: createTripData.title,
+      description: createTripData.description,
+      price: createTripData.price,
+      startDate: createTripData.startDate,
+      endDate: createTripData.endDate,
     });
 
-    await this.tripsRepository.save(trip);
-
-    return trip;
+    return await this.tripsRepository.save(newlyCreatedTrip);
   }
 
   async update(tripId: number, updateTripData: UpdateTripDto): Promise<Trip> {
-    const findTripToUpdate = await this.tripsRepository.findOne({
-      where: { id: tripId },
-    });
+    const findTripToUpdate = await this.findOne(tripId);
 
-    // verificar se a viagem não existe
-    if (!findTripToUpdate) {
-      throw new NotFoundException('The trip was not found.');
-    }
-
+    // já que para atualizar os dados de uma viagem não é obrigatório passar todas as propriedades, temos que checar uma por uma para ver qual o usuário está editando
     if (updateTripData.title) {
       findTripToUpdate.title = updateTripData.title;
     }
@@ -80,14 +74,7 @@ export class TripService {
   }
 
   async remove(tripId: number): Promise<void> {
-    const findTripToDelete = await this.tripsRepository.findOne({
-      where: { id: tripId },
-    });
-
-    // verificar se a viagem não existe
-    if (!findTripToDelete) {
-      throw new NotFoundException('The trip was not found.');
-    }
+    const findTripToDelete = await this.findOne(tripId);
 
     await this.tripsRepository.remove(findTripToDelete);
   }

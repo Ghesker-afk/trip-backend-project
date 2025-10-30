@@ -7,6 +7,14 @@ import { Trip } from './trip/entities/trip.entity';
 import { AuthModule } from './auth/auth.module';
 import { User } from './auth/entities/user.entity';
 
+// o app.module é o nosso módulo raiz a partir de onde todos os outros submódulos são carregados
+
+// é aqui que estabelecemos a conexão com o banco de dados
+
+// o model define a estrutura para os dados (no MongoDB/Mongoose), especificando quais são as propriedades e quais são os respectivos tipos dessas propriedades
+
+// a mesma coisa vale para as entidades: elas definem a estrutura dos dados
+
 @Module({
   imports: [
     TripModule,
