@@ -14,6 +14,7 @@ import { TripService } from './trip.service';
 import { Trip } from './entities/trip.entity';
 import { CreateTripDto } from './dto/create-trip.dto';
 import { UpdateTripDto } from './dto/update-trip.dto';
+import { TripExistsPipe } from './pipes/trip-exists.pipe';
 
 @Controller('trip')
 export class TripController {
@@ -25,7 +26,9 @@ export class TripController {
   }
 
   @Get(':id')
-  async findOne(@Param('id', ParseIntPipe) id: number): Promise<Trip> {
+  async findOne(
+    @Param('id', ParseIntPipe, TripExistsPipe) id: number,
+  ): Promise<Trip> {
     return await this.tripsService.findOne(id);
   }
 
@@ -37,7 +40,7 @@ export class TripController {
 
   @Put(':id')
   async update(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseIntPipe, TripExistsPipe) id: number,
     updateTripData: UpdateTripDto,
   ): Promise<Trip> {
     return await this.tripsService.update(id, updateTripData);
@@ -45,7 +48,9 @@ export class TripController {
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  async remove(@Param('id', ParseIntPipe) id: number): Promise<void> {
+  async remove(
+    @Param('id', ParseIntPipe, TripExistsPipe) id: number,
+  ): Promise<void> {
     await this.tripsService.remove(id);
   }
 }
