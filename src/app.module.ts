@@ -6,6 +6,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { Trip } from './trip/entities/trip.entity';
 import { AuthModule } from './auth/auth.module';
 import { User } from './auth/entities/user.entity';
+import { EventsModule } from './events/events.module';
 
 // o app.module é o nosso módulo raiz a partir de onde todos os outros submódulos são carregados
 
@@ -29,6 +30,7 @@ import { User } from './auth/entities/user.entity';
       synchronize: true, // não deve ser usada em produção
     }),
     AuthModule,
+    EventsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

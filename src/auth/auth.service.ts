@@ -10,6 +10,7 @@ import { RegisterUserDto } from './dto/register.dto';
 import * as bcrypt from 'bcrypt';
 import { LoginUserDto } from './dto/login.dto';
 import { JwtService } from '@nestjs/jwt';
+import { UserEventsService } from 'src/events/user-events.service';
 
 @Injectable()
 export class AuthService {
@@ -17,6 +18,7 @@ export class AuthService {
     @InjectRepository(User)
     private usersRepository: Repository<User>,
     private jwtService: JwtService,
+    private readonly userEventService: UserEventsService,
   ) {}
 
   async register(registerDto: RegisterUserDto) {
@@ -45,6 +47,9 @@ export class AuthService {
     });
 
     const savedUser = await this.usersRepository.save(newlyCreatedUser);
+
+    // emit the user registered event
+    this.userEventService.emitUserRegistered(newlyCreatedUser);
 
     // lembre-se que não podemos retornar a senha do usuário! Por isso faremos um processo de destructuring antes
     const { password, ...result } = savedUser;

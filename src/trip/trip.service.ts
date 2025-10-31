@@ -1,9 +1,14 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Trip } from './entities/trip.entity';
 import { Repository } from 'typeorm';
 import { CreateTripDto } from './dto/create-trip.dto';
 import { UpdateTripDto } from './dto/update-trip.dto';
+import { User, UserRole } from 'src/auth/entities/user.entity';
 
 // a principal ideia de providers é que eles podem ser injetados como uma dependência.
 
@@ -20,11 +25,17 @@ export class TripService {
 
   // esse método retorna todas as viagens programadas pelo usuário
   async findAll(): Promise<Trip[]> {
-    return await this.tripsRepository.find();
+    // precisamos especificar qual usuário está acessando a viagem
+    return await this.tripsRepository.find({
+      relations: ['username'],
+    });
   }
 
   async findOne(id: number): Promise<Trip> {
-    const singleTrip = await this.tripsRepository.findOneBy({ id });
+    const singleTrip = await this.tripsRepository.findOne({
+      where: { id },
+      relations: ['username'],
+    });
 
     // verificar se a viagem com o id especificado existe
     if (!singleTrip) {
@@ -34,20 +45,32 @@ export class TripService {
     return singleTrip;
   }
 
-  async create(createTripData: CreateTripDto): Promise<Trip> {
+  async create(createTripData: CreateTripDto, username: User): Promise<Trip> {
     const newlyCreatedTrip = this.tripsRepository.create({
       title: createTripData.title,
       description: createTripData.description,
       price: createTripData.price,
       startDate: createTripData.startDate,
       endDate: createTripData.endDate,
+      username,
     });
 
     return await this.tripsRepository.save(newlyCreatedTrip);
   }
 
-  async update(tripId: number, updateTripData: UpdateTripDto): Promise<Trip> {
+  async update(
+    tripId: number,
+    updateTripData: UpdateTripDto,
+    user: User,
+  ): Promise<Trip> {
     const findTripToUpdate = await this.findOne(tripId);
+
+    if (
+      findTripToUpdate.username.id !== user.id &&
+      user.role !== UserRole.ADMIN
+    ) {
+      throw new ForbiddenException('You can only update your own posts');
+    }
 
     // já que para atualizar os dados de uma viagem não é obrigatório passar todas as propriedades, temos que checar uma por uma para ver qual o usuário está editando
     if (updateTripData.title) {

@@ -19,7 +19,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       // esse sub está vindo do id que foi colocado no token quando geramos ele
 
       // lembrando que o token é extraído a partir da etapa anterior, no ExtractJwt.fromAuthHeaderAsBearerToken().
-      const user = this.authService.getUserById(payload.sub);
+      const user = await this.authService.getUserById(payload.sub);
 
       return {
         ...user,

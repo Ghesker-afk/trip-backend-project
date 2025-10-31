@@ -1,7 +1,9 @@
+import { User } from 'src/auth/entities/user.entity';
 import {
   Column,
   CreateDateColumn,
   Entity,
+  ManyToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
@@ -41,6 +43,9 @@ export class Trip {
   // toda vez que atualizarmos uma Trip existente, ele vai automaticamente colocar a data em que ela foi atualizada
   @UpdateDateColumn()
   updatedDate: Date;
+
+  @ManyToOne(() => User, (user) => user.trips)
+  username: User;
 
   @Column()
   startDate: Date;
